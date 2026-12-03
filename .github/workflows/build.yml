@@ -1,0 +1,57 @@
+name: Construir app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+      - name: Generar proyecto
+        run: xcodegen generate
+      - name: Compilar
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild -project EntrenadorVoz.xcodeproj -scheme EntrenadorVoz -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log
+      - name: Empaquetar IPA
+        if: steps.build.outcome == 'success'
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/EntrenadorVoz.app Payload/
+          zip -qr EntrenadorVoz.ipa Payload
+      - name: Subir IPA
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EntrenadorVoz-ipa
+          path: EntrenadorVoz.ipa
+      - name: Guardar resultado en la rama builds
+        if: always()
+        run: |
+          mkdir -p /tmp/res
+          echo "resultado: ${{ steps.build.outcome }}" > /tmp/res/resultado.txt
+          echo "commit: ${GITHUB_SHA}" >> /tmp/res/resultado.txt
+          grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" build.log | head -60 >> /tmp/res/resultado.txt || true
+          tail -40 build.log > /tmp/res/cola.txt || true
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git fetch origin builds:builds || git checkout --orphan builds
+          git checkout builds || true
+          git rm -rf . > /dev/null 2>&1 || true
+          cp /tmp/res/* .
+          git add resultado.txt cola.txt
+          git commit -m "Resultado de la construcción ${GITHUB_SHA}" || true
+          git push origin HEAD:builds --force
+      - name: Fallar si la compilación falló
+        if: steps.build.outcome != 'success'
+        run: exit 1
