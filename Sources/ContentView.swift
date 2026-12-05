@@ -30,7 +30,7 @@ struct ContentView: View {
                 Button(m.running ? "Parar" : "Empezar") {
                     if m.running { m.stopRun() } else { m.startRun() }
                 }
-                Text("Empezar activa banda, GPS y voz cada 30 segundos. Bloquea el móvil, guárdalo y sal a correr o caminar. Prueba el doble toque de los AirPods y mira el registro al volver.")
+                Text("Empezar activa banda, GPS y voz cada 30 segundos. Con la mezcla activada, la música baja solo mientras habla y el doble toque lo recibe tu reproductor; con la mezcla apagada, la app toma el audio y recibe el doble toque, pero pausa la música. Bloquea el móvil, guárdalo y sal a correr o caminar. Prueba el doble toque de los AirPods y mira el registro al volver.")
                     .font(.footnote)
             }
             Section("Registro") {

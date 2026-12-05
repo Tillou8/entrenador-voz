@@ -29,6 +29,7 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     private var timer: Timer?
     private var remoteSetUp = false
     private var lastBpmTime: Date?
+    private var pending = 0
 
     override init() {
         super.init()
@@ -65,15 +66,11 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     func configureSession(speaking: Bool) {
         let s = AVAudioSession.sharedInstance()
         do {
-            if running {
-                if mix {
-                    try s.setCategory(.playback, mode: .default, options: speaking ? [.duckOthers] : [.mixWithOthers])
-                } else {
-                    try s.setCategory(.playback, mode: .default, options: [])
-                }
+            if speaking {
+                try s.setCategory(.playback, mode: .default, options: (running && !mix) ? [] : [.duckOthers])
                 try s.setActive(true)
-            } else if speaking {
-                try s.setCategory(.playback, mode: .default, options: [.duckOthers])
+            } else if running && !mix {
+                try s.setCategory(.playback, mode: .default, options: [])
                 try s.setActive(true)
             } else {
                 try s.setActive(false, options: .notifyOthersOnDeactivation)
@@ -92,13 +89,29 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
             } else {
                 u.voice = AVSpeechSynthesisVoice(language: "es-ES")
             }
+            self.pending += 1
             self.synth.speak(u)
             self.add("Dicho: " + text)
         }
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        if !synthesizer.isSpeaking { configureSession(speaking: false) }
+        finishedOne()
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        finishedOne()
+    }
+
+    private func finishedOne() {
+        DispatchQueue.main.async {
+            self.pending = max(0, self.pending - 1)
+            if self.pending == 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    if self.pending == 0 { self.configureSession(speaking: false) }
+                }
+            }
+        }
     }
 
     // MARK: Modo prueba
@@ -108,7 +121,7 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
         lastLoc = nil
         add("Modo prueba iniciado (" + (mix ? "mezclando con la música" : "audio exclusivo") + ")")
         setupRemote()
-        startPlayer()
+        if !mix { startPlayer() }
         startBand()
         startGPS()
         timer?.invalidate()
