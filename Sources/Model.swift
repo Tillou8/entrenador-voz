@@ -177,6 +177,7 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
     }
 
     func tick() {
+        if pending == 0 && (mix || !running) { configureSession(speaking: false) }
         let state = UIApplication.shared.applicationState == .active ? "pantalla activa" : "segundo plano"
         var ago = "sin pulso"
         if let t = lastBpmTime { ago = "último pulso hace " + String(Int(Date().timeIntervalSince(t))) + " s" }

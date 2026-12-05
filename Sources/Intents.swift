@@ -46,19 +46,19 @@ struct EntrenadorShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: CansadoIntent(),
-            phrases: ["Estoy cansado con \(.applicationName)", "Dile a \(.applicationName) que estoy cansado"],
+            phrases: ["\(.applicationName), estoy cansado", "Estoy cansado con \(.applicationName)"],
             shortTitle: "Estoy cansado",
             systemImageName: "bolt.heart"
         )
         AppShortcut(
             intent: PiernasIntent(),
-            phrases: ["Piernas cargadas con \(.applicationName)", "Dile a \(.applicationName) que tengo las piernas cargadas"],
+            phrases: ["\(.applicationName), piernas cargadas", "Piernas cargadas con \(.applicationName)"],
             shortTitle: "Piernas cargadas",
             systemImageName: "figure.walk"
         )
         AppShortcut(
             intent: SinSintomasIntent(),
-            phrases: ["Sin síntomas con \(.applicationName)", "Dile a \(.applicationName) que no tengo síntomas"],
+            phrases: ["\(.applicationName), sin dolor ni mareo", "Sin dolor ni mareo con \(.applicationName)"],
             shortTitle: "Sin síntomas",
             systemImageName: "checkmark.circle"
         )
