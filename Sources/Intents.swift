@@ -9,7 +9,8 @@ struct CansadoIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let t = Model.shared.respond("cansado")
-        return .result(dialog: "\(t)")
+        await Model.shared.speakAndWait(t)
+        return .result(dialog: "Hecho")
     }
 }
 
@@ -22,7 +23,8 @@ struct PiernasIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let t = Model.shared.respond("piernas")
-        return .result(dialog: "\(t)")
+        await Model.shared.speakAndWait(t)
+        return .result(dialog: "Hecho")
     }
 }
 
@@ -35,7 +37,8 @@ struct SinSintomasIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let t = Model.shared.respond("sin_sintomas")
-        return .result(dialog: "\(t)")
+        await Model.shared.speakAndWait(t)
+        return .result(dialog: "Hecho")
     }
 }
 

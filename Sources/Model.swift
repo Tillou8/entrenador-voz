@@ -135,6 +135,16 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
         return t
     }
 
+    func speakAndWait(_ text: String) async {
+        say(text)
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        var waited = 0
+        while pending > 0 && waited < 150 {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            waited += 1
+        }
+    }
+
     // MARK: Modo prueba
     func startRun() {
         running = true
