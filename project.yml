@@ -1,6 +1,7 @@
 name: EntrenadorVoz
 options:
   bundleIdPrefix: com.tillou8
+  developmentLanguage: es
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -21,6 +22,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Entrenador
+        CFBundleDevelopmentRegion: es
+        CFBundleLocalizations: [es]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

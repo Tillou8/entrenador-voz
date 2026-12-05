@@ -6,6 +6,8 @@ import MediaPlayer
 import UIKit
 
 final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate, CLLocationManagerDelegate, AVSpeechSynthesizerDelegate {
+    static let shared = Model()
+
     @Published var log: [String] = []
     @Published var bpm: Int? = nil
     @Published var bandStatus = "Sin conectar"
@@ -112,6 +114,25 @@ final class Model: NSObject, ObservableObject, CBCentralManagerDelegate, CBPerip
                 }
             }
         }
+    }
+
+    // MARK: Órdenes por Siri
+    func respond(_ kind: String) -> String {
+        let t: String
+        switch kind {
+        case "cansado":
+            t = "Cuéntame qué notas: ¿dolor, mareo, presión en el pecho o falta de aire anormal? Sigue como vas mientras me lo dices."
+        case "piernas":
+            t = "Piernas cargadas, vale. ¿Es solo pesadez o hay dolor, sobre todo en el pie? Sigue como vas mientras me lo cuentas."
+        default:
+            if let b = bpm, b > 145 {
+                t = "Sin síntomas, pero tu pulso va alto (" + String(b) + ", techo 145): no es solo cansancio. Afloja hasta bajar del techo y entonces seguimos."
+            } else {
+                t = "Vale, sin señales de riesgo: es cansancio de sesión, no una alarma. Respira, acorta el paso y ve de tramo en tramo; mantén el pulso bajo el techo y tira."
+            }
+        }
+        add("Siri (" + kind + "): " + t)
+        return t
     }
 
     // MARK: Modo prueba
