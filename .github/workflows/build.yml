@@ -2,7 +2,7 @@ name: Construir app
 
 on:
   push:
-    branches: [main]
+    branches-ignore: ['builds*']
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: EntrenadorVoz-ipa
+          name: EntrenadorVoz-ipa-${{ github.ref_name }}
           path: EntrenadorVoz.ipa
       - name: Guardar resultado en la rama builds
         if: always()
@@ -45,13 +45,14 @@ jobs:
           tail -40 build.log > /tmp/res/cola.txt || true
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
-          git fetch origin builds:builds || git checkout --orphan builds
-          git checkout builds || true
+          RES="builds-${GITHUB_REF_NAME}"
+          git fetch origin "$RES:$RES" || git checkout --orphan "$RES"
+          git checkout "$RES" || true
           git rm -rf . > /dev/null 2>&1 || true
           cp /tmp/res/* .
           git add resultado.txt cola.txt
           git commit -m "Resultado de la construcción ${GITHUB_SHA}" || true
-          git push origin HEAD:builds --force
+          git push origin "HEAD:$RES" --force
       - name: Fallar si la compilación falló
         if: steps.build.outcome != 'success'
         run: exit 1
